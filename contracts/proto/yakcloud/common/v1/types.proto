@@ -39,6 +39,19 @@ message Residency {
   repeated string allowed_countries = 2;
 }
 
+// Canonical resource lifecycle — every adapter maps its provider states onto this.
+enum LifecycleState {
+  LIFECYCLE_STATE_UNSPECIFIED = 0;
+  LIFECYCLE_STATE_REQUESTED = 1;
+  LIFECYCLE_STATE_PROVISIONING = 2;
+  LIFECYCLE_STATE_ACTIVE = 3;
+  LIFECYCLE_STATE_SUSPENDED = 4;
+  LIFECYCLE_STATE_UPDATING = 5;
+  LIFECYCLE_STATE_DELETING = 6;
+  LIFECYCLE_STATE_DELETED = 7;
+  LIFECYCLE_STATE_FAILED = 8;
+}
+
 // State of an asynchronous operation / saga.
 enum OperationState {
   OPERATION_STATE_UNSPECIFIED = 0;

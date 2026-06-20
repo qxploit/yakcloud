@@ -1,8 +1,9 @@
-go 1.23
+go 1.25.0
 
 // YakCloud Go workspace. Each Go service/adapter is its own module (service-as-project);
 // Nx tracks each as a project via its project.json. New Go modules are appended here.
 use (
+	./libs/contracts/gen/go
 	./libs/adapters/payment/cash-mail
 	./libs/adapters/payment/bank
 	./libs/adapters/payment/voucher

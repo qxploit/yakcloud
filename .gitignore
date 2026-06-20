@@ -51,4 +51,4 @@ Thumbs.db
 # YakCloud additions
 target/
 AGENTS.log
-libs/**/gen/
+libs/**/gen/ts/

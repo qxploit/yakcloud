@@ -4,6 +4,12 @@ modules:
 lint:
   use:
     - STANDARD
+  except:
+    # Ports legitimately return shared canonical types (Instance, Capability) rather than
+    # a wrapper <Method>Response, and reuse RequestContext across RPCs.
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE
 breaking:
   use:
     - FILE

@@ -1,9 +1,19 @@
 version: v2
 clean: true
 plugins:
-  # TypeScript (experience/edge tier) via @bufbuild/protoc-gen-es. Go/Rust plugins are
-  # added here as their toolchains are wired (protoc-gen-go, protoc-gen-connect-go, prost).
+  # TypeScript (experience/edge tier) via @bufbuild/protoc-gen-es.
   - local: protoc-gen-es
     out: ../libs/contracts/gen/ts
     opt:
       - target=ts
+  # Go (control-plane + adapters) — protoc-gen-go + Connect. Requires the plugins on PATH
+  # (`go install google.golang.org/protobuf/cmd/protoc-gen-go` and
+  #  `connectrpc.com/connect/cmd/protoc-gen-connect-go`); GOPATH/bin must be on PATH.
+  - local: protoc-gen-go
+    out: ../libs/contracts/gen/go
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-connect-go
+    out: ../libs/contracts/gen/go
+    opt:
+      - paths=source_relative

@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+// ComputeProvider capability port — canonical, provider-neutral compute operations.
+// Adapters (hetzner, ovhcloud, aws-ec2, …, yakcloud-native) implement this; business
+// code depends only on this port, never on a provider (P1/P2).
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message InstanceSpec {
+  string region = 1;
+  string size = 2;   // canonical size class, mapped per-adapter
+  string image = 3;
+  map<string, string> labels = 4;
+}
+
+message Instance {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  yakcloud.common.v1.LifecycleState state = 2;
+  InstanceSpec spec = 3;
+}
+
+message CreateInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  InstanceSpec spec = 2;
+}
+
+message GetInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteInstanceResponse {}
+
+message ComputeCapabilityRequest {}
+
+service ComputeProvider {
+  rpc Capability(ComputeCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateInstance(CreateInstanceRequest) returns (Instance);
+  rpc GetInstance(GetInstanceRequest) returns (Instance);
+  rpc DeleteInstance(DeleteInstanceRequest) returns (DeleteInstanceResponse);
+}
