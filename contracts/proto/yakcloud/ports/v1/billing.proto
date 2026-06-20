@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+// BillingProvider capability port (money-OUT / downstream accounting). WHMCS is the launch
+// adapter; the customer never sees it. YakBilling replaces it later behind this port.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Customer {
+  string id = 1;
+  string org_id = 2;
+  string email = 3;
+  string name = 4;
+}
+
+message InvoiceLine {
+  string description = 1;
+  int64 quantity = 2;
+  yakcloud.common.v1.Money unit_price = 3;
+}
+
+message Invoice {
+  string id = 1;
+  string org_id = 2;
+  repeated InvoiceLine lines = 3;
+  yakcloud.common.v1.Money total = 4;
+  string state = 5;
+}
+
+message PaymentRecord {
+  string id = 1;
+  string invoice_id = 2;
+  yakcloud.common.v1.Money amount = 3;
+}
+
+message UpsertCustomerRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  Customer customer = 2;
+}
+
+message RecordInvoiceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  Invoice invoice = 2;
+}
+
+message RecordPaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  PaymentRecord payment = 2;
+}
+
+message BillingCapabilityRequest {}
+
+service BillingProvider {
+  rpc Capability(BillingCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc UpsertCustomer(UpsertCustomerRequest) returns (Customer);
+  rpc RecordInvoice(RecordInvoiceRequest) returns (Invoice);
+  rpc RecordPayment(RecordPaymentRequest) returns (PaymentRecord);
+}

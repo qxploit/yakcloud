@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+// Domain events published through the transactional outbox onto NATS JetStream.
+// Subjects follow yakcloud.<domain>.<event>. Every event carries an Envelope.
+package yakcloud.events.v1;
+
+import "google/protobuf/timestamp.proto";
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/events/v1;eventsv1";
+
+message Envelope {
+  string id = 1;
+  string type = 2;
+  yakcloud.common.v1.Tenant tenant = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  string trace_id = 5;
+}
+
+message OrderPlaced {
+  Envelope meta = 1;
+  string order_id = 2;
+  string product = 3;
+}
+
+message OrderFulfilled {
+  Envelope meta = 1;
+  string order_id = 2;
+  yakcloud.common.v1.ResourceRef resource = 3;
+}
+
+message OrderFailed {
+  Envelope meta = 1;
+  string order_id = 2;
+  yakcloud.common.v1.Error error = 3;
+}
+
+message ResourceCreating {
+  Envelope meta = 1;
+  yakcloud.common.v1.ResourceRef resource = 2;
+}
+
+message ResourceActive {
+  Envelope meta = 1;
+  yakcloud.common.v1.ResourceRef resource = 2;
+}
+
+message ResourceFailed {
+  Envelope meta = 1;
+  yakcloud.common.v1.ResourceRef resource = 2;
+  yakcloud.common.v1.Error error = 3;
+}
+
+message UsageRecorded {
+  Envelope meta = 1;
+  string resource_id = 2;
+  string unit = 3;
+  int64 quantity = 4;
+}
+
+message WalletDebited {
+  Envelope meta = 1;
+  string org_id = 2;
+  yakcloud.common.v1.Money amount = 3;
+}
+
+message InvoiceIssued {
+  Envelope meta = 1;
+  string invoice_id = 2;
+  string org_id = 3;
+  yakcloud.common.v1.Money total = 4;
+}
+
+message PaymentConfirmed {
+  Envelope meta = 1;
+  string payment_id = 2;
+  string org_id = 3;
+  yakcloud.common.v1.Money amount = 4;
+}
+
+message IncidentOpened {
+  Envelope meta = 1;
+  string incident_id = 2;
+  string severity = 3;
+}

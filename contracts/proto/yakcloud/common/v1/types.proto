@@ -80,6 +80,39 @@ message Capability {
   int32 weight = 7;
 }
 
+// Canonical error taxonomy — orchestration decides retry vs compensate from `code`
+// without knowing the provider.
+message Error {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_INVALID = 1;
+    CODE_NOT_FOUND = 2;
+    CODE_CONFLICT = 3;
+    CODE_QUOTA_EXCEEDED = 4;
+    CODE_RATE_LIMITED = 5;        // retryable
+    CODE_PROVIDER_UNAVAILABLE = 6; // retryable
+    CODE_PERMANENT = 7;           // compensate
+    CODE_UNAUTHORIZED = 8;
+  }
+  Code code = 1;
+  string message = 2;       // safe, provider-neutral
+  bool retryable = 3;
+  map<string, string> details = 4;
+}
+
+// The customer-facing projection of an async operation / saga.
+message Operation {
+  string id = 1;
+  string kind = 2;          // e.g. "compute.instance.create"
+  OperationState state = 3;
+  string resource_id = 4;
+  int32 progress = 5;       // 0..100
+  Error error = 6;
+  string trace_id = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
 // Standard request context attached to every mutating call.
 message RequestContext {
   Tenant tenant = 1;

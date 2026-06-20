@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+// DnsProvider capability port. QuackDNS is the launch adapter (plus Route53/Cloud DNS/Azure
+// DNS). Business code depends on this port; QuackDNS is consumed over its public API.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Zone {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string name = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message Record {
+  string id = 1;
+  string zone_id = 2;
+  string type = 3;   // A, AAAA, CNAME, MX, TXT, …
+  string name = 4;
+  string value = 5;
+  int32 ttl = 6;
+}
+
+message CreateZoneRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string name = 2;
+}
+
+message GetZoneRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteZoneRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteZoneResponse {}
+
+message UpsertRecordRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  Record record = 2;
+}
+
+message ListRecordsRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string zone_id = 2;
+}
+
+message ListRecordsResponse {
+  repeated Record records = 1;
+}
+
+message DnsCapabilityRequest {}
+
+service DnsProvider {
+  rpc Capability(DnsCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateZone(CreateZoneRequest) returns (Zone);
+  rpc GetZone(GetZoneRequest) returns (Zone);
+  rpc DeleteZone(DeleteZoneRequest) returns (DeleteZoneResponse);
+  rpc UpsertRecord(UpsertRecordRequest) returns (Record);
+  rpc ListRecords(ListRecordsRequest) returns (ListRecordsResponse);
+}

@@ -204,6 +204,73 @@ func (Actor_Kind) EnumDescriptor() ([]byte, []int) {
 	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{1, 0}
 }
 
+type Error_Code int32
+
+const (
+	Error_CODE_UNSPECIFIED          Error_Code = 0
+	Error_CODE_INVALID              Error_Code = 1
+	Error_CODE_NOT_FOUND            Error_Code = 2
+	Error_CODE_CONFLICT             Error_Code = 3
+	Error_CODE_QUOTA_EXCEEDED       Error_Code = 4
+	Error_CODE_RATE_LIMITED         Error_Code = 5 // retryable
+	Error_CODE_PROVIDER_UNAVAILABLE Error_Code = 6 // retryable
+	Error_CODE_PERMANENT            Error_Code = 7 // compensate
+	Error_CODE_UNAUTHORIZED         Error_Code = 8
+)
+
+// Enum value maps for Error_Code.
+var (
+	Error_Code_name = map[int32]string{
+		0: "CODE_UNSPECIFIED",
+		1: "CODE_INVALID",
+		2: "CODE_NOT_FOUND",
+		3: "CODE_CONFLICT",
+		4: "CODE_QUOTA_EXCEEDED",
+		5: "CODE_RATE_LIMITED",
+		6: "CODE_PROVIDER_UNAVAILABLE",
+		7: "CODE_PERMANENT",
+		8: "CODE_UNAUTHORIZED",
+	}
+	Error_Code_value = map[string]int32{
+		"CODE_UNSPECIFIED":          0,
+		"CODE_INVALID":              1,
+		"CODE_NOT_FOUND":            2,
+		"CODE_CONFLICT":             3,
+		"CODE_QUOTA_EXCEEDED":       4,
+		"CODE_RATE_LIMITED":         5,
+		"CODE_PROVIDER_UNAVAILABLE": 6,
+		"CODE_PERMANENT":            7,
+		"CODE_UNAUTHORIZED":         8,
+	}
+)
+
+func (x Error_Code) Enum() *Error_Code {
+	p := new(Error_Code)
+	*p = x
+	return p
+}
+
+func (x Error_Code) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Error_Code) Descriptor() protoreflect.EnumDescriptor {
+	return file_yakcloud_common_v1_types_proto_enumTypes[3].Descriptor()
+}
+
+func (Error_Code) Type() protoreflect.EnumType {
+	return &file_yakcloud_common_v1_types_proto_enumTypes[3]
+}
+
+func (x Error_Code) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Error_Code.Descriptor instead.
+func (Error_Code) EnumDescriptor() ([]byte, []int) {
+	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{6, 0}
+}
+
 // Tenant context — flows through every request and event (Org -> Team -> Project).
 type Tenant struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -578,6 +645,185 @@ func (x *Capability) GetWeight() int32 {
 	return 0
 }
 
+// Canonical error taxonomy — orchestration decides retry vs compensate from `code`
+// without knowing the provider.
+type Error struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          Error_Code             `protobuf:"varint,1,opt,name=code,proto3,enum=yakcloud.common.v1.Error_Code" json:"code,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"` // safe, provider-neutral
+	Retryable     bool                   `protobuf:"varint,3,opt,name=retryable,proto3" json:"retryable,omitempty"`
+	Details       map[string]string      `protobuf:"bytes,4,rep,name=details,proto3" json:"details,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Error) Reset() {
+	*x = Error{}
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Error) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Error) ProtoMessage() {}
+
+func (x *Error) ProtoReflect() protoreflect.Message {
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Error.ProtoReflect.Descriptor instead.
+func (*Error) Descriptor() ([]byte, []int) {
+	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Error) GetCode() Error_Code {
+	if x != nil {
+		return x.Code
+	}
+	return Error_CODE_UNSPECIFIED
+}
+
+func (x *Error) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *Error) GetRetryable() bool {
+	if x != nil {
+		return x.Retryable
+	}
+	return false
+}
+
+func (x *Error) GetDetails() map[string]string {
+	if x != nil {
+		return x.Details
+	}
+	return nil
+}
+
+// The customer-facing projection of an async operation / saga.
+type Operation struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"` // e.g. "compute.instance.create"
+	State         OperationState         `protobuf:"varint,3,opt,name=state,proto3,enum=yakcloud.common.v1.OperationState" json:"state,omitempty"`
+	ResourceId    string                 `protobuf:"bytes,4,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	Progress      int32                  `protobuf:"varint,5,opt,name=progress,proto3" json:"progress,omitempty"` // 0..100
+	Error         *Error                 `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	TraceId       string                 `protobuf:"bytes,7,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Operation) Reset() {
+	*x = Operation{}
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Operation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Operation) ProtoMessage() {}
+
+func (x *Operation) ProtoReflect() protoreflect.Message {
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Operation.ProtoReflect.Descriptor instead.
+func (*Operation) Descriptor() ([]byte, []int) {
+	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Operation) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Operation) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *Operation) GetState() OperationState {
+	if x != nil {
+		return x.State
+	}
+	return OperationState_OPERATION_STATE_UNSPECIFIED
+}
+
+func (x *Operation) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+func (x *Operation) GetProgress() int32 {
+	if x != nil {
+		return x.Progress
+	}
+	return 0
+}
+
+func (x *Operation) GetError() *Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *Operation) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *Operation) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Operation) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
 // Standard request context attached to every mutating call.
 type RequestContext struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -593,7 +839,7 @@ type RequestContext struct {
 
 func (x *RequestContext) Reset() {
 	*x = RequestContext{}
-	mi := &file_yakcloud_common_v1_types_proto_msgTypes[6]
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +851,7 @@ func (x *RequestContext) String() string {
 func (*RequestContext) ProtoMessage() {}
 
 func (x *RequestContext) ProtoReflect() protoreflect.Message {
-	mi := &file_yakcloud_common_v1_types_proto_msgTypes[6]
+	mi := &file_yakcloud_common_v1_types_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +864,7 @@ func (x *RequestContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestContext.ProtoReflect.Descriptor instead.
 func (*RequestContext) Descriptor() ([]byte, []int) {
-	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{6}
+	return file_yakcloud_common_v1_types_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RequestContext) GetTenant() *Tenant {
@@ -701,7 +947,38 @@ const file_yakcloud_common_v1_types_proto_rawDesc = "" +
 	"\bfeatures\x18\x04 \x03(\tR\bfeatures\x12\x1c\n" +
 	"\tresidency\x18\x05 \x03(\tR\tresidency\x12\x14\n" +
 	"\x05async\x18\x06 \x01(\bR\x05async\x12\x16\n" +
-	"\x06weight\x18\a \x01(\x05R\x06weight\"\xae\x02\n" +
+	"\x06weight\x18\a \x01(\x05R\x06weight\"\xc3\x03\n" +
+	"\x05Error\x122\n" +
+	"\x04code\x18\x01 \x01(\x0e2\x1e.yakcloud.common.v1.Error.CodeR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1c\n" +
+	"\tretryable\x18\x03 \x01(\bR\tretryable\x12@\n" +
+	"\adetails\x18\x04 \x03(\v2&.yakcloud.common.v1.Error.DetailsEntryR\adetails\x1a:\n" +
+	"\fDetailsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcf\x01\n" +
+	"\x04Code\x12\x14\n" +
+	"\x10CODE_UNSPECIFIED\x10\x00\x12\x10\n" +
+	"\fCODE_INVALID\x10\x01\x12\x12\n" +
+	"\x0eCODE_NOT_FOUND\x10\x02\x12\x11\n" +
+	"\rCODE_CONFLICT\x10\x03\x12\x17\n" +
+	"\x13CODE_QUOTA_EXCEEDED\x10\x04\x12\x15\n" +
+	"\x11CODE_RATE_LIMITED\x10\x05\x12\x1d\n" +
+	"\x19CODE_PROVIDER_UNAVAILABLE\x10\x06\x12\x12\n" +
+	"\x0eCODE_PERMANENT\x10\a\x12\x15\n" +
+	"\x11CODE_UNAUTHORIZED\x10\b\"\xe8\x02\n" +
+	"\tOperation\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x128\n" +
+	"\x05state\x18\x03 \x01(\x0e2\".yakcloud.common.v1.OperationStateR\x05state\x12\x1f\n" +
+	"\vresource_id\x18\x04 \x01(\tR\n" +
+	"resourceId\x12\x1a\n" +
+	"\bprogress\x18\x05 \x01(\x05R\bprogress\x12/\n" +
+	"\x05error\x18\x06 \x01(\v2\x19.yakcloud.common.v1.ErrorR\x05error\x12\x19\n" +
+	"\btrace_id\x18\a \x01(\tR\atraceId\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xae\x02\n" +
 	"\x0eRequestContext\x122\n" +
 	"\x06tenant\x18\x01 \x01(\v2\x1a.yakcloud.common.v1.TenantR\x06tenant\x12/\n" +
 	"\x05actor\x18\x02 \x01(\v2\x19.yakcloud.common.v1.ActorR\x05actor\x12'\n" +
@@ -739,32 +1016,42 @@ func file_yakcloud_common_v1_types_proto_rawDescGZIP() []byte {
 	return file_yakcloud_common_v1_types_proto_rawDescData
 }
 
-var file_yakcloud_common_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yakcloud_common_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_yakcloud_common_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_yakcloud_common_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_yakcloud_common_v1_types_proto_goTypes = []any{
 	(LifecycleState)(0),           // 0: yakcloud.common.v1.LifecycleState
 	(OperationState)(0),           // 1: yakcloud.common.v1.OperationState
 	(Actor_Kind)(0),               // 2: yakcloud.common.v1.Actor.Kind
-	(*Tenant)(nil),                // 3: yakcloud.common.v1.Tenant
-	(*Actor)(nil),                 // 4: yakcloud.common.v1.Actor
-	(*Money)(nil),                 // 5: yakcloud.common.v1.Money
-	(*Residency)(nil),             // 6: yakcloud.common.v1.Residency
-	(*ResourceRef)(nil),           // 7: yakcloud.common.v1.ResourceRef
-	(*Capability)(nil),            // 8: yakcloud.common.v1.Capability
-	(*RequestContext)(nil),        // 9: yakcloud.common.v1.RequestContext
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(Error_Code)(0),               // 3: yakcloud.common.v1.Error.Code
+	(*Tenant)(nil),                // 4: yakcloud.common.v1.Tenant
+	(*Actor)(nil),                 // 5: yakcloud.common.v1.Actor
+	(*Money)(nil),                 // 6: yakcloud.common.v1.Money
+	(*Residency)(nil),             // 7: yakcloud.common.v1.Residency
+	(*ResourceRef)(nil),           // 8: yakcloud.common.v1.ResourceRef
+	(*Capability)(nil),            // 9: yakcloud.common.v1.Capability
+	(*Error)(nil),                 // 10: yakcloud.common.v1.Error
+	(*Operation)(nil),             // 11: yakcloud.common.v1.Operation
+	(*RequestContext)(nil),        // 12: yakcloud.common.v1.RequestContext
+	nil,                           // 13: yakcloud.common.v1.Error.DetailsEntry
+	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
 }
 var file_yakcloud_common_v1_types_proto_depIdxs = []int32{
 	2,  // 0: yakcloud.common.v1.Actor.kind:type_name -> yakcloud.common.v1.Actor.Kind
-	3,  // 1: yakcloud.common.v1.RequestContext.tenant:type_name -> yakcloud.common.v1.Tenant
-	4,  // 2: yakcloud.common.v1.RequestContext.actor:type_name -> yakcloud.common.v1.Actor
-	6,  // 3: yakcloud.common.v1.RequestContext.residency:type_name -> yakcloud.common.v1.Residency
-	10, // 4: yakcloud.common.v1.RequestContext.deadline:type_name -> google.protobuf.Timestamp
-	5,  // [5:5] is the sub-list for method output_type
-	5,  // [5:5] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	3,  // 1: yakcloud.common.v1.Error.code:type_name -> yakcloud.common.v1.Error.Code
+	13, // 2: yakcloud.common.v1.Error.details:type_name -> yakcloud.common.v1.Error.DetailsEntry
+	1,  // 3: yakcloud.common.v1.Operation.state:type_name -> yakcloud.common.v1.OperationState
+	10, // 4: yakcloud.common.v1.Operation.error:type_name -> yakcloud.common.v1.Error
+	14, // 5: yakcloud.common.v1.Operation.created_at:type_name -> google.protobuf.Timestamp
+	14, // 6: yakcloud.common.v1.Operation.updated_at:type_name -> google.protobuf.Timestamp
+	4,  // 7: yakcloud.common.v1.RequestContext.tenant:type_name -> yakcloud.common.v1.Tenant
+	5,  // 8: yakcloud.common.v1.RequestContext.actor:type_name -> yakcloud.common.v1.Actor
+	7,  // 9: yakcloud.common.v1.RequestContext.residency:type_name -> yakcloud.common.v1.Residency
+	14, // 10: yakcloud.common.v1.RequestContext.deadline:type_name -> google.protobuf.Timestamp
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_yakcloud_common_v1_types_proto_init() }
@@ -777,8 +1064,8 @@ func file_yakcloud_common_v1_types_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yakcloud_common_v1_types_proto_rawDesc), len(file_yakcloud_common_v1_types_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   7,
+			NumEnums:      4,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

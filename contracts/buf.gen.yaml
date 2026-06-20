@@ -1,5 +1,6 @@
 version: v2
-clean: true
+# NOTE: no `clean: true` — the Go output dir (libs/contracts/gen/go) holds a hand-written
+# go.mod that makes it a module; cleaning would delete it. Stale files are pruned manually.
 plugins:
   # TypeScript (experience/edge tier) via @bufbuild/protoc-gen-es.
   - local: protoc-gen-es

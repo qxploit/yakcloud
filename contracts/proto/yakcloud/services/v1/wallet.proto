@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+// WalletService — the custodial double-entry ledger. credit / hold / capture / release /
+// refund are the only mutations; balances are derived. Idempotent on `reference`.
+package yakcloud.services.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/services/v1;servicesv1";
+
+message CreditRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string org_id = 2;
+  yakcloud.common.v1.Money amount = 3;
+  string reference = 4;
+}
+
+message HoldRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string org_id = 2;
+  yakcloud.common.v1.Money amount = 3;
+  string reference = 4;
+}
+
+message HoldResponse {
+  string hold_id = 1;
+}
+
+message CaptureRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string hold_id = 2;
+}
+
+message ReleaseRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string hold_id = 2;
+}
+
+message RefundRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string reference = 2;
+  yakcloud.common.v1.Money amount = 3;
+}
+
+message GetBalanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string org_id = 2;
+}
+
+message Balance {
+  yakcloud.common.v1.Money available = 1;
+  yakcloud.common.v1.Money held = 2;
+}
+
+message WalletMutationAck {
+  string entry_id = 1;
+}
+
+service WalletService {
+  rpc Credit(CreditRequest) returns (WalletMutationAck);
+  rpc Hold(HoldRequest) returns (HoldResponse);
+  rpc Capture(CaptureRequest) returns (WalletMutationAck);
+  rpc Release(ReleaseRequest) returns (WalletMutationAck);
+  rpc Refund(RefundRequest) returns (WalletMutationAck);
+  rpc GetBalance(GetBalanceRequest) returns (Balance);
+}

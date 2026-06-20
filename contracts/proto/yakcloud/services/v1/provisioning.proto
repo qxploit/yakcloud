@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+// ProvisioningService — turns orders into resources as an idempotent, compensating saga.
+package yakcloud.services.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/services/v1;servicesv1";
+
+message ProvisionRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string product = 2;
+  string region = 3;
+  map<string, string> params = 4;
+  yakcloud.common.v1.Money price = 5;
+}
+
+message LifecycleRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string resource_id = 2;
+  string action = 3;   // start | stop | restart | delete
+}
+
+message GetOperationRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string operation_id = 2;
+}
+
+service ProvisioningService {
+  rpc Provision(ProvisionRequest) returns (yakcloud.common.v1.Operation);
+  rpc Lifecycle(LifecycleRequest) returns (yakcloud.common.v1.Operation);
+  rpc GetOperation(GetOperationRequest) returns (yakcloud.common.v1.Operation);
+}

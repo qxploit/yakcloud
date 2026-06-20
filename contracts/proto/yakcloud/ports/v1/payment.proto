@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+// PaymentProvider capability port (money-IN). Every method — cards, PayPal, crypto, TON,
+// vouchers, carrier, bank, cash-by-mail — is an adapter behind this port.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+enum PaymentMethod {
+  PAYMENT_METHOD_UNSPECIFIED = 0;
+  PAYMENT_METHOD_CARD = 1;
+  PAYMENT_METHOD_PAYPAL = 2;
+  PAYMENT_METHOD_CRYPTO = 3;
+  PAYMENT_METHOD_TON = 4;
+  PAYMENT_METHOD_VOUCHER = 5;
+  PAYMENT_METHOD_CARRIER = 6;
+  PAYMENT_METHOD_BANK_TRANSFER = 7;
+  PAYMENT_METHOD_CASH_MAIL = 8;
+}
+
+enum PaymentIntentState {
+  PAYMENT_INTENT_STATE_UNSPECIFIED = 0;
+  PAYMENT_INTENT_STATE_PENDING = 1;
+  PAYMENT_INTENT_STATE_REQUIRES_ACTION = 2;
+  PAYMENT_INTENT_STATE_CONFIRMED = 3;
+  PAYMENT_INTENT_STATE_FAILED = 4;
+}
+
+message PaymentIntent {
+  string id = 1;
+  string org_id = 2;
+  yakcloud.common.v1.Money amount = 3;
+  PaymentMethod method = 4;
+  PaymentIntentState state = 5;
+  string next_action = 6;
+  string reference = 7;
+  map<string, string> metadata = 8;
+}
+
+message CreatePaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  yakcloud.common.v1.Money amount = 2;
+  PaymentMethod method = 3;
+  string reference = 4;
+  map<string, string> metadata = 5;
+}
+
+message GetPaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message ConfirmPaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+  map<string, string> params = 3;
+}
+
+message CancelPaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+  string reason = 3;
+}
+
+message RefundPaymentRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+  yakcloud.common.v1.Money amount = 3;
+  string reason = 4;
+}
+
+message IngestWebhookRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string provider = 2;
+  bytes payload = 3;
+  map<string, string> headers = 4;
+  string signature = 5;
+}
+
+message PaymentCapabilityRequest {}
+
+service PaymentProvider {
+  rpc Capability(PaymentCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreatePayment(CreatePaymentRequest) returns (PaymentIntent);
+  rpc GetPayment(GetPaymentRequest) returns (PaymentIntent);
+  rpc ConfirmPayment(ConfirmPaymentRequest) returns (PaymentIntent);
+  rpc CancelPayment(CancelPaymentRequest) returns (PaymentIntent);
+  rpc RefundPayment(RefundPaymentRequest) returns (PaymentIntent);
+  rpc IngestWebhook(IngestWebhookRequest) returns (yakcloud.common.v1.Operation);
+}
