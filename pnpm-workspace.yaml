@@ -1,2 +1,9 @@
+# Only TypeScript/JS projects are pnpm workspace members (those with package.json).
+# Go (go.work), Rust (Cargo workspace), and Python projects are NOT pnpm packages;
+# Nx still tracks them as projects via their project.json. See docs/adr on polyglot Nx.
 packages:
+  - 'apps/*'
+  - 'apps/services/*'
+  - 'libs/**'
   - 'packages/*'
+  - 'tools/*'

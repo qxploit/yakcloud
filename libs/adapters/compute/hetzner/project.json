@@ -1,0 +1,33 @@
+{
+  "name": "adapter-compute-hetzner",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/adapters/compute/hetzner",
+  "tags": ["scope:compute", "type:adapter", "lang:go"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go build ./...",
+        "cwd": "libs/adapters/compute/hetzner"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go test ./...",
+        "cwd": "libs/adapters/compute/hetzner"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go vet ./...",
+        "cwd": "libs/adapters/compute/hetzner"
+      }
+    }
+  }
+}

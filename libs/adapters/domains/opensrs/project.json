@@ -1,0 +1,33 @@
+{
+  "name": "adapter-domains-opensrs",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/adapters/domains/opensrs",
+  "tags": ["scope:domains", "type:adapter", "lang:go"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go build ./...",
+        "cwd": "libs/adapters/domains/opensrs"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go test ./...",
+        "cwd": "libs/adapters/domains/opensrs"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go vet ./...",
+        "cwd": "libs/adapters/domains/opensrs"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "adapter-payment-stripe-hosted",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/adapters/payment/stripe-hosted",
+  "tags": ["scope:payment", "type:adapter", "lang:go"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go build ./...",
+        "cwd": "libs/adapters/payment/stripe-hosted"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go test ./...",
+        "cwd": "libs/adapters/payment/stripe-hosted"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go vet ./...",
+        "cwd": "libs/adapters/payment/stripe-hosted"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@yakcloud/generators",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "generators": "./generators.json",
+  "dependencies": {
+    "@nx/devkit": "23.0.0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "adapter-gpu-runpod",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/adapters/gpu/runpod",
+  "tags": ["scope:gpu", "type:adapter", "lang:go"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go build ./...",
+        "cwd": "libs/adapters/gpu/runpod"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go test ./...",
+        "cwd": "libs/adapters/gpu/runpod"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "command": "go vet ./...",
+        "cwd": "libs/adapters/gpu/runpod"
+      }
+    }
+  }
+}

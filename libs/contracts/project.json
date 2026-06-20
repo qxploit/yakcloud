@@ -1,0 +1,21 @@
+{
+  "name": "contracts",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/contracts/src",
+  "tags": ["scope:contracts", "type:port", "lang:ts"],
+  "targets": {
+    "codegen": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{workspaceRoot}/contracts/**/*"],
+      "outputs": ["{projectRoot}/gen"],
+      "options": { "command": "buf generate", "cwd": "contracts" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "command": "eslint libs/contracts" }
+    }
+  }
+}

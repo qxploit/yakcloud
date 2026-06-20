@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+// Canonical, provider-neutral domain types shared across every port, service, and
+// event. The slowest-moving, most-reviewed contracts in YakCloud — the platform spine.
+package yakcloud.common.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/common/v1;commonv1";
+
+// Tenant context — flows through every request and event (Org -> Team -> Project).
+message Tenant {
+  string org_id = 1;
+  string team_id = 2;
+  string project_id = 3;
+}
+
+// The actor performing an action (human or machine identity).
+message Actor {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_USER = 1;
+    KIND_SERVICE = 2;
+    KIND_AGENT = 3;
+  }
+  string id = 1;
+  Kind kind = 2;
+}
+
+// Money as integer minor units + ISO-4217 currency. Never floats.
+message Money {
+  int64 minor_units = 1;
+  string currency = 2;
+}
+
+// Data residency. Default primary is Iceland ("is").
+message Residency {
+  string primary = 1;
+  repeated string allowed_countries = 2;
+}
+
+// State of an asynchronous operation / saga.
+enum OperationState {
+  OPERATION_STATE_UNSPECIFIED = 0;
+  OPERATION_STATE_PENDING = 1;
+  OPERATION_STATE_RUNNING = 2;
+  OPERATION_STATE_SUCCEEDED = 3;
+  OPERATION_STATE_FAILED = 4;
+  OPERATION_STATE_COMPENSATED = 5;
+}
+
+// A provider-neutral reference to a resource. external_ref/provider are internal only.
+message ResourceRef {
+  string id = 1;
+  string external_ref = 2;
+  string provider = 3;
+}
+
+// A capability descriptor an adapter declares to the selector.
+message Capability {
+  string port = 1;
+  string provider = 2;
+  repeated string regions = 3;
+  repeated string features = 4;
+  repeated string residency = 5;
+  bool async = 6;
+  int32 weight = 7;
+}
+
+// Standard request context attached to every mutating call.
+message RequestContext {
+  Tenant tenant = 1;
+  Actor actor = 2;
+  string idempotency_key = 3;
+  string trace_id = 4;
+  Residency residency = 5;
+  google.protobuf.Timestamp deadline = 6;
+}

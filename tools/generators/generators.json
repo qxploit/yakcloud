@@ -1,0 +1,16 @@
+{
+  "$schema": "../../node_modules/nx/schemas/generators-schema.json",
+  "name": "yakcloud",
+  "generators": {
+    "service": {
+      "factory": "./src/service/generator",
+      "schema": "./src/service/schema.json",
+      "description": "Generate a YakCloud service (service-as-project) with correct tags, layout, and go.work registration."
+    },
+    "adapter": {
+      "factory": "./src/adapter/generator",
+      "schema": "./src/adapter/schema.json",
+      "description": "Generate a provider adapter behind a capability port (type:adapter)."
+    }
+  }
+}

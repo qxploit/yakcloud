@@ -1,0 +1,53 @@
+go 1.23
+
+// YakCloud Go workspace. Each Go service/adapter is its own module (service-as-project);
+// Nx tracks each as a project via its project.json. New Go modules are appended here.
+use (
+	./libs/adapters/payment/cash-mail
+	./libs/adapters/payment/bank
+	./libs/adapters/payment/voucher
+	./libs/adapters/payment/ton
+	./libs/adapters/payment/crypto
+	./libs/adapters/payment/paypal
+	./libs/adapters/payment/stripe-hosted
+	./libs/adapters/object-storage/minio
+	./libs/adapters/billing/whmcs
+	./libs/adapters/dns/quackdns
+	./libs/adapters/gpu/tensordock
+	./libs/adapters/gpu/runpod
+	./libs/adapters/gpu/vastai
+	./libs/adapters/hosting/twentyi
+	./libs/adapters/domains/opensrs
+	./libs/adapters/compute/ovhcloud
+	./apps/services/monitoring
+	./apps/services/backups
+	./apps/services/mail
+	./apps/services/cdn
+	./apps/services/networking
+	./apps/services/object-storage
+	./apps/services/storage
+	./apps/services/gpu
+	./apps/services/hosting
+	./apps/services/domains
+	./apps/services/dns
+	./apps/services/compute
+	./apps/services/scheduler
+	./apps/services/automation
+	./apps/services/provisioning
+	./apps/services/audit
+	./apps/services/notifications
+	./apps/services/status
+	./apps/services/support
+	./apps/services/marketplace
+	./apps/services/metering
+	./apps/services/billing
+	./apps/services/payments
+	./apps/services/orders
+	./apps/services/catalog
+	./apps/services/authz
+	./apps/services/organizations
+	./libs/adapters/compute/hetzner
+	./apps/services/wallet
+	./apps/services/identity
+	./libs/adapters/compute/fake
+)

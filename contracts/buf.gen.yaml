@@ -1,0 +1,9 @@
+version: v2
+clean: true
+plugins:
+  # TypeScript (experience/edge tier) via @bufbuild/protoc-gen-es. Go/Rust plugins are
+  # added here as their toolchains are wired (protoc-gen-go, protoc-gen-connect-go, prost).
+  - local: protoc-gen-es
+    out: ../libs/contracts/gen/ts
+    opt:
+      - target=ts

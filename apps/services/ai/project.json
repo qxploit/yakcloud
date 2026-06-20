@@ -1,0 +1,24 @@
+{
+  "name": "ai",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/services/ai/src",
+  "tags": ["scope:ai", "type:app", "lang:python"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "command": "python -m compileall -q src", "cwd": "apps/services/ai" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "command": "python -m unittest discover -s src -p \"*_test.py\"", "cwd": "apps/services/ai" }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": { "command": "python -m compileall -q src", "cwd": "apps/services/ai" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "YakcloudAdapter",
+  "title": "Generate a YakCloud provider adapter",
+  "type": "object",
+  "properties": {
+    "port": {
+      "type": "string",
+      "description": "Capability port the adapter implements, e.g. compute, dns, payment.",
+      "x-prompt": "Which capability port? (compute, dns, payment, ...)"
+    },
+    "provider": {
+      "type": "string",
+      "description": "Provider name, e.g. hetzner, opensrs, stripe-hosted.",
+      "x-prompt": "Provider name?"
+    }
+  },
+  "required": ["port", "provider"]
+}

@@ -1,0 +1,8 @@
+[project]
+name = "yakcloud-ai"
+version = "0.0.0"
+description = "YakCloud AI (YakAI) services — the only core service in Python (ML/LLM only)."
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]

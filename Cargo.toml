@@ -1,0 +1,8 @@
+# YakCloud Rust (Cargo) workspace. Security-critical services/libs only — secrets,
+# crypto, auth-token signing, sandboxing, edge agents (see docs/DECISIONS.md §1).
+# Each Rust project is also an Nx project via its project.json. New crates are added here.
+[workspace]
+resolver = "2"
+members = [
+    "apps/services/secrets",
+]

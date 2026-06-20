@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "YakcloudService",
+  "title": "Generate a YakCloud service",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Service name (kebab-case), e.g. wallet, object-storage.",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "Service name?"
+    },
+    "scope": {
+      "type": "string",
+      "description": "Bounded-context scope tag (defaults to the service name)."
+    },
+    "lang": {
+      "type": "string",
+      "description": "Implementation language.",
+      "enum": ["go", "rust", "python"],
+      "default": "go"
+    }
+  },
+  "required": ["name"]
+}

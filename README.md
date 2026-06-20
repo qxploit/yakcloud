@@ -1,107 +1,59 @@
-# New Nx Repository
+# YakCloud
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+**Simple Cloud. Serious Infrastructure. Cloud Everywhere. Data in Iceland.**
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+YakCloud is an **AI-native cloud operating platform** — one account, one custodial wallet,
+one API, one dashboard, orchestrating many providers behind capability ports, and replacing
+them with native infrastructure over time without customer-visible rewrites.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
-## Finish your Nx platform setup
+This is the `yakcloud` **Nx polyglot monorepo**. DNS is a separate product/repo, QuackDNS,
+consumed here through the `dns` capability port.
 
-🚀 [Finish setting up your workspace](https://cloud.nx.app/connect/FWoBuOtmWg) to get faster builds with remote caching, distributed task execution, and self-healing CI. [Learn more about Nx Cloud](https://nx.dev/ci/intro/why-nx-cloud).
-
-## Generate a library
-
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
-
-## Run tasks
-
-To build the library use:
-
-```sh
-npx nx build pkg1
-```
-
-To run any task with Nx use:
-
-```sh
-npx nx <target> <project-name>
-```
-
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Versioning and releasing
-
-To version and release the library use
+## Layout
 
 ```
-npx nx release
+apps/
+  gateway/                TypeScript — the single inbound door (BFF)
+  services/<name>/        one project per bounded context
+                          Go (default) · secrets=Rust · ai=Python
+libs/
+  contracts/              protobuf-generated types/ports (the graph root)
+  adapters/<port>/<prov>/ provider adapters (Go) — anti-corruption layers
+  platform/{go,ts,rust,py}/  cross-cutting shared libs
+contracts/                buf workspace: proto source of truth
+tools/generators/         `nx g` generators for services & adapters
+docs/                     architecture + ADRs
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+## The architecture is enforced, not just documented
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Every project is tagged `scope:<context>` + `type:<layer>` + `lang:<language>`, and
+`@nx/enforce-module-boundaries` (in `eslint.config.mjs`) turns the hexagonal rules into lint
+errors — e.g. an `adapter` importing a service's `domain` fails CI. See
+[ADR-0001](docs/adr/0001-nx-monorepo-architecture.md).
 
-## Keep TypeScript project references up to date
+## Common commands
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+```bash
+pnpm install                       # install (Node/TS); Go & Rust resolve via go.work / Cargo
+nx graph                           # visualize the project graph
+nx show projects                   # list all projects
+nx run-many -t build               # build everything (Go/Rust/Python/TS)
+nx affected -t lint test build     # only what changed
+nx codegen contracts               # regenerate code from protobuf (buf)
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
-
-```sh
-npx nx sync
+# scaffold new units (always correctly tagged):
+nx g @yakcloud/generators:service <name>
+nx g @yakcloud/generators:adapter --port=<port> --provider=<provider>
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+## Toolchain
 
-```sh
-npx nx sync:check
-```
+Node 22 · pnpm 9 · Go 1.23+ · Rust 1.82+ · Python 3.12+ · Nx 23 · buf. Deploys to **K3s +
+Argo CD GitOps** on **FlokiNET Iceland**.
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+## Status
 
-## Nx Cloud
-
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Set up CI (non-Github Actions CI)
-
-**Note:** This is only required if your CI provider is not GitHub Actions.
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Architecture + scaffold: the full service and Phase-0 adapter set exists as tagged,
+building Nx projects with enforced boundaries. Business logic is next, starting with a
+vertical slice (order → wallet hold → fake compute adapter → provisioning saga → capture).

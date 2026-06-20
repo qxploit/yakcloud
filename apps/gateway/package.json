@@ -1,0 +1,9 @@
+{
+  "name": "@yakcloud/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@yakcloud/contracts": "workspace:*"
+  }
+}
