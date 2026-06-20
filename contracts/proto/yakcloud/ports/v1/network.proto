@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+// NetworkProvider capability port — IPs, firewalls, load balancers.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message IpAddress {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string address = 2;
+}
+
+message Firewall {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  repeated string rules = 2;
+}
+
+message LoadBalancer {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  repeated string targets = 2;
+}
+
+message AllocateIpRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string region = 2;
+}
+
+message CreateFirewallRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  repeated string rules = 2;
+}
+
+message CreateLoadBalancerRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  repeated string targets = 2;
+}
+
+message DeleteNetworkResourceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteNetworkResourceResponse {}
+
+message NetworkCapabilityRequest {}
+
+service NetworkProvider {
+  rpc Capability(NetworkCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc AllocateIp(AllocateIpRequest) returns (IpAddress);
+  rpc CreateFirewall(CreateFirewallRequest) returns (Firewall);
+  rpc CreateLoadBalancer(CreateLoadBalancerRequest) returns (LoadBalancer);
+  rpc DeleteResource(DeleteNetworkResourceRequest) returns (DeleteNetworkResourceResponse);
+}

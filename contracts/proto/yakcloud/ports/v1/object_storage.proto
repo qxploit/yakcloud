@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+// ObjectStorageProvider capability port — S3-shaped buckets + access keys. MinIO is the
+// native launch adapter; AWS-S3/GCS/Azure-Blob are alternates.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Bucket {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string name = 2;
+  yakcloud.common.v1.Residency residency = 3;
+}
+
+message AccessKey {
+  string id = 1;
+  string secret = 2;
+  string bucket = 3;
+}
+
+message CreateBucketRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string name = 2;
+}
+
+message DeleteBucketRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteBucketResponse {}
+
+message CreateAccessKeyRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string bucket = 2;
+}
+
+message ObjectStorageCapabilityRequest {}
+
+service ObjectStorageProvider {
+  rpc Capability(ObjectStorageCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateBucket(CreateBucketRequest) returns (Bucket);
+  rpc DeleteBucket(DeleteBucketRequest) returns (DeleteBucketResponse);
+  rpc CreateAccessKey(CreateAccessKeyRequest) returns (AccessKey);
+}

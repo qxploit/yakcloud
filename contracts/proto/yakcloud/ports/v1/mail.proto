@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+// MailProvider capability port — mail domains + mailboxes. SMTP relay is the launch adapter.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message MailDomain {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string domain = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message Mailbox {
+  string id = 1;
+  string domain_id = 2;
+  string address = 3;
+}
+
+message CreateMailDomainRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string domain = 2;
+}
+
+message CreateMailboxRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string domain_id = 2;
+  string address = 3;
+}
+
+message DeleteMailboxRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteMailboxResponse {}
+
+message MailCapabilityRequest {}
+
+service MailProvider {
+  rpc Capability(MailCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateMailDomain(CreateMailDomainRequest) returns (MailDomain);
+  rpc CreateMailbox(CreateMailboxRequest) returns (Mailbox);
+  rpc DeleteMailbox(DeleteMailboxRequest) returns (DeleteMailboxResponse);
+}

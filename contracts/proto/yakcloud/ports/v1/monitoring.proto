@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+// MonitoringProvider capability port — health + metrics for provisioned resources.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message HealthCheck {
+  string resource_id = 1;
+  bool healthy = 2;
+  string detail = 3;
+}
+
+message MetricSeries {
+  string resource_id = 1;
+  string metric = 2;       // e.g. "cpu.percent"
+  repeated double values = 3;
+}
+
+message GetHealthRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string resource_id = 2;
+}
+
+message ListMetricSeriesRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string resource_id = 2;
+}
+
+message ListMetricSeriesResponse {
+  repeated MetricSeries series = 1;
+}
+
+message MonitoringCapabilityRequest {}
+
+service MonitoringProvider {
+  rpc Capability(MonitoringCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc GetHealth(GetHealthRequest) returns (HealthCheck);
+  rpc ListMetricSeries(ListMetricSeriesRequest) returns (ListMetricSeriesResponse);
+}

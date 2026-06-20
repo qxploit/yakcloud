@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+// BackupProvider capability port — backup plans, backups, restores. Restic is the launch adapter.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message BackupPlan {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string resource_id = 2;
+  string schedule = 3;   // cron
+}
+
+message Backup {
+  string id = 1;
+  string plan_id = 2;
+  int64 created_at = 3;
+}
+
+message RestoreJob {
+  string id = 1;
+  string backup_id = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message CreateBackupPlanRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string resource_id = 2;
+  string schedule = 3;
+}
+
+message RunBackupRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string plan_id = 2;
+}
+
+message RestoreBackupRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string backup_id = 2;
+}
+
+message BackupCapabilityRequest {}
+
+service BackupProvider {
+  rpc Capability(BackupCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreatePlan(CreateBackupPlanRequest) returns (BackupPlan);
+  rpc RunBackup(RunBackupRequest) returns (Backup);
+  rpc RestoreBackup(RestoreBackupRequest) returns (RestoreJob);
+}

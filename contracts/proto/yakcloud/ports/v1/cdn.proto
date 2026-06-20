@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+// CdnProvider capability port — distributions + origins. Bunny is the launch adapter.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Origin {
+  string host = 1;
+  int32 port = 2;
+}
+
+message Distribution {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string domain = 2;
+  Origin origin = 3;
+  yakcloud.common.v1.LifecycleState state = 4;
+}
+
+message CreateDistributionRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string domain = 2;
+  Origin origin = 3;
+}
+
+message GetDistributionRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteDistributionRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteDistributionResponse {}
+
+message CdnCapabilityRequest {}
+
+service CdnProvider {
+  rpc Capability(CdnCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateDistribution(CreateDistributionRequest) returns (Distribution);
+  rpc GetDistribution(GetDistributionRequest) returns (Distribution);
+  rpc DeleteDistribution(DeleteDistributionRequest) returns (DeleteDistributionResponse);
+}

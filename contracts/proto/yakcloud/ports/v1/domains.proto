@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+// RegistrarProvider capability port — domain registration/transfer/renewal. OpenSRS is the
+// launch adapter; YakRegistrar replaces it later behind this port.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Domain {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string name = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+  int64 expires_at = 4;
+}
+
+message DomainContact {
+  string name = 1;
+  string email = 2;
+  string country = 3;
+}
+
+message CheckAvailabilityRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string name = 2;
+}
+
+message AvailabilityResult {
+  bool available = 1;
+  yakcloud.common.v1.Money price = 2;
+}
+
+message RegisterDomainRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string name = 2;
+  int32 years = 3;
+  DomainContact registrant = 4;
+}
+
+message RenewDomainRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+  int32 years = 3;
+}
+
+message TransferDomainRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string name = 2;
+  string auth_code = 3;
+}
+
+message DomainsCapabilityRequest {}
+
+service RegistrarProvider {
+  rpc Capability(DomainsCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CheckAvailability(CheckAvailabilityRequest) returns (AvailabilityResult);
+  rpc RegisterDomain(RegisterDomainRequest) returns (Domain);
+  rpc RenewDomain(RenewDomainRequest) returns (Domain);
+  rpc TransferDomain(TransferDomainRequest) returns (Domain);
+}

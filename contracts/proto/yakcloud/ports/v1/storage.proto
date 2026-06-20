@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+// StorageProvider capability port — block volumes + snapshots.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message Volume {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  int64 size_gb = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message VolumeSnapshot {
+  string id = 1;
+  string volume_id = 2;
+}
+
+message CreateVolumeRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  int64 size_gb = 2;
+  string region = 3;
+}
+
+message AttachVolumeRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string volume_id = 2;
+  string instance_id = 3;
+}
+
+message DetachVolumeRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string volume_id = 2;
+}
+
+message SnapshotVolumeRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string volume_id = 2;
+}
+
+message DeleteVolumeRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteVolumeResponse {}
+
+message StorageCapabilityRequest {}
+
+service StorageProvider {
+  rpc Capability(StorageCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateVolume(CreateVolumeRequest) returns (Volume);
+  rpc AttachVolume(AttachVolumeRequest) returns (Volume);
+  rpc DetachVolume(DetachVolumeRequest) returns (Volume);
+  rpc SnapshotVolume(SnapshotVolumeRequest) returns (VolumeSnapshot);
+  rpc DeleteVolume(DeleteVolumeRequest) returns (DeleteVolumeResponse);
+}

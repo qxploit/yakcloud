@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+// HostingProvider capability port — shared hosting accounts/sites. 20i is the launch adapter.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message HostingAccount {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string plan = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message HostingSite {
+  string id = 1;
+  string account_id = 2;
+  string domain = 3;
+}
+
+message CreateHostingAccountRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string plan = 2;
+}
+
+message CreateHostingSiteRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string account_id = 2;
+  string domain = 3;
+}
+
+message DeleteHostingAccountRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteHostingAccountResponse {}
+
+message HostingCapabilityRequest {}
+
+service HostingProvider {
+  rpc Capability(HostingCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc CreateAccount(CreateHostingAccountRequest) returns (HostingAccount);
+  rpc CreateSite(CreateHostingSiteRequest) returns (HostingSite);
+  rpc DeleteAccount(DeleteHostingAccountRequest) returns (DeleteHostingAccountResponse);
+}

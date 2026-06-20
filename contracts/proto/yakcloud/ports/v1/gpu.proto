@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+// GpuProvider capability port — GPU instances/types. Vast.ai, RunPod, TensorDock launch adapters.
+package yakcloud.ports.v1;
+
+import "yakcloud/common/v1/types.proto";
+
+option go_package = "github.com/yakcloud/yakcloud/libs/contracts/gen/go/yakcloud/ports/v1;portsv1";
+
+message GpuType {
+  string id = 1;
+  string name = 2;        // e.g. "rtx-4090", "h100"
+  int32 vram_gb = 3;
+  yakcloud.common.v1.Money hourly_price = 4;
+}
+
+message GpuInstance {
+  yakcloud.common.v1.ResourceRef ref = 1;
+  string gpu_type = 2;
+  yakcloud.common.v1.LifecycleState state = 3;
+}
+
+message CreateGpuInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string gpu_type = 2;
+  string region = 3;
+}
+
+message GetGpuInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteGpuInstanceRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+  string id = 2;
+}
+
+message DeleteGpuInstanceResponse {}
+
+message ListGpuTypesRequest {
+  yakcloud.common.v1.RequestContext ctx = 1;
+}
+
+message ListGpuTypesResponse {
+  repeated GpuType types = 1;
+}
+
+message GpuCapabilityRequest {}
+
+service GpuProvider {
+  rpc Capability(GpuCapabilityRequest) returns (yakcloud.common.v1.Capability);
+  rpc ListTypes(ListGpuTypesRequest) returns (ListGpuTypesResponse);
+  rpc CreateInstance(CreateGpuInstanceRequest) returns (GpuInstance);
+  rpc GetInstance(GetGpuInstanceRequest) returns (GpuInstance);
+  rpc DeleteInstance(DeleteGpuInstanceRequest) returns (DeleteGpuInstanceResponse);
+}
